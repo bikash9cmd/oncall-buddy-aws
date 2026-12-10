@@ -28,6 +28,19 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements-dev.txt && pytest -q
+      - name: Validate deployment configuration
+        env:
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          if [[ -z "$AWS_ROLE_ARN" ]]; then
+            echo "::error::Set the AWS_ROLE_ARN repository variable to the GitHub Actions deploy role."
+            exit 1
+          fi
+          if [[ -z "$TF_STATE_BUCKET" ]]; then
+            echo "::error::Set the TF_STATE_BUCKET repository variable to the Terraform state bucket."
+            exit 1
+          fi
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}

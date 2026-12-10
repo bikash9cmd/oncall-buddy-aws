@@ -68,6 +68,13 @@ make logs
 
 Slack (optional): store a webhook URL as an SSM SecureString at `/oncall-buddy/slack-webhook`.
 
+### GitHub Actions deployment
+
+The deploy workflow requires the repository variables `AWS_ROLE_ARN` and
+`TF_STATE_BUCKET`. The IAM role must trust GitHub Actions OIDC for this
+repository's `main` branch (`repo:bikash9cmd/oncall-buddy-aws:ref:refs/heads/main`)
+and allow `sts:AssumeRoleWithWebIdentity`. `ALARM_EMAIL` is optional.
+
 ## Cost
 
 One Lambda run (~2–4 s) and ~800 input tokens per alarm: a fraction of a cent.
