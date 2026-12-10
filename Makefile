@@ -1,4 +1,5 @@
 REGION ?= ap-southeast-2
+export AWS_REGION := $(REGION)
 LAUNCHPAD ?= ../launchpad-cicd-aws
 STATE_BUCKET ?= $(shell cd $(LAUNCHPAD)/bootstrap && terraform output -raw state_bucket 2>/dev/null)
 
