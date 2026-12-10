@@ -105,6 +105,10 @@ def summarize(ev: Evidence, bedrock, model_id: str) -> Summary:
         )
         text = "".join(b.get("text", "") for b in response["output"]["message"]["content"])
         data = parse_model_json(text)
+        # Severity policy lives in code, not in the model: a dev/test alarm can never
+        # page as SEV1/SEV2. (Found in live testing: the model rated a dev alarm SEV2.)
+        if "-prod" not in ev.alarm_name:
+            data["severity"] = "SEV3"
         return Summary(
             summary=data["summary"],
             likely_cause=data["likely_cause"],

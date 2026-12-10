@@ -153,6 +153,12 @@ def test_summarize_falls_back_on_bad_model_output(bad):
     assert "rollback" in s.next_steps[0]  # deploy 6 min ago is still flagged
 
 
+def test_dev_alarm_is_always_sev3_even_if_model_says_sev1():
+    ev = collect(EVENT, FakeCloudWatch(), FakeLogs(), FakeLambda())
+    sev1 = json.loads(GOOD_JSON) | {"severity": "SEV1"}
+    assert summarize(ev, FakeBedrock(json.dumps(sev1)), "m").severity == "SEV3"
+
+
 def test_parse_model_json_normalises_unknown_severity():
     data = json.loads(GOOD_JSON) | {"severity": "CRITICAL"}
     assert parse_model_json(json.dumps(data))["severity"] == "SEV3"
