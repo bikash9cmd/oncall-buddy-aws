@@ -1,0 +1,37 @@
+{
+  "version": "0",
+  "id": "c4c1c1c9-6542-e61b-6ef0-8c4d36933a92",
+  "detail-type": "CloudWatch Alarm State Change",
+  "source": "aws.cloudwatch",
+  "account": "123456789012",
+  "time": "2026-12-10T10:15:30Z",
+  "region": "ap-southeast-2",
+  "resources": ["arn:aws:cloudwatch:ap-southeast-2:123456789012:alarm:launchpad-dev-errors"],
+  "detail": {
+    "alarmName": "launchpad-dev-errors",
+    "state": {
+      "value": "ALARM",
+      "reason": "Threshold Crossed: 1 datapoint [5.0 (10/12/26 10:14:00)] was greater than or equal to the threshold (1.0).",
+      "timestamp": "2026-12-10T10:15:30.000+0000"
+    },
+    "previousState": {"value": "OK", "timestamp": "2026-12-10T09:00:00.000+0000"},
+    "configuration": {
+      "description": "Lambda launchpad-dev (alias live) is returning errors.",
+      "metrics": [
+        {
+          "id": "m1",
+          "metricStat": {
+            "metric": {
+              "namespace": "AWS/Lambda",
+              "name": "Errors",
+              "dimensions": {"FunctionName": "launchpad-dev", "Resource": "launchpad-dev:live"}
+            },
+            "period": 60,
+            "stat": "Sum"
+          },
+          "returnData": true
+        }
+      ]
+    }
+  }
+}
