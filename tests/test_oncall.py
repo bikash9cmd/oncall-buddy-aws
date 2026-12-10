@@ -87,6 +87,19 @@ def test_parse_event_reads_alarm_metric_and_function():
     assert ev.alarm_time == ALARM_TIME
 
 
+def test_function_name_from_description_for_api_alarms():
+    event = json.loads(json.dumps(EVENT))
+    event["detail"]["configuration"]["description"] = (
+        "API launchpad-dev is returning HTTP 5xx errors (function launchpad-dev, alias live)."
+    )
+    event["detail"]["configuration"]["metrics"][0]["metricStat"]["metric"] = {
+        "namespace": "AWS/ApiGateway",
+        "name": "5xx",
+        "dimensions": {"ApiId": "abc123"},
+    }
+    assert parse_event(event).function_name == "launchpad-dev"
+
+
 def test_collect_gathers_metrics_logs_and_deploy():
     logs = FakeLogs()
     ev = collect(EVENT, FakeCloudWatch(), logs, FakeLambda())

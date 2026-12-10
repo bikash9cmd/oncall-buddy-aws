@@ -11,6 +11,7 @@ Every step is best-effort: if one call fails, we note it and continue. An alert
 with partial evidence is better than no alert.
 """
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
@@ -54,6 +55,11 @@ def parse_event(event: dict) -> Evidence:
         evidence.namespace = metric.get("namespace", "")
         evidence.metric_name = metric.get("name", "")
         evidence.function_name = metric.get("dimensions", {}).get("FunctionName", "")
+    if not evidence.function_name:
+        # API Gateway alarms have no FunctionName dimension; Launchpad's module
+        # names the function in the alarm description: "... (function launchpad-dev, ...)".
+        match = re.search(r"function ([A-Za-z0-9_-]+)", evidence.description)
+        evidence.function_name = match.group(1) if match else ""
     return evidence
 
 
